@@ -8,6 +8,38 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 use App\Models\PostuleOffre;
 
+/**
+ * App\Models\Enqueteur
+ *
+ * @property int $id
+ * @property string $nom
+ * @property string $prenom
+ * @property string $email
+ * @property string $password
+ * @property string|null $date_de_naissance
+ * @property string|null $photo
+ * @property string|null $diplomes
+ * @property string|null $experiences
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, PostuleOffre> $postuleOffre
+ * @property-read int|null $postule_offre_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur whereDateDeNaissance($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur whereDiplomes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur whereEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur whereExperiences($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur whereNom($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur wherePassword($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur wherePhoto($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur wherePrenom($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Enqueteur whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class Enqueteur extends Authenticatable
 {
     use HasFactory;

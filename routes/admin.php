@@ -9,6 +9,7 @@ use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\CandidatureExportController;
 use App\Http\Controllers\CandidaturePdfController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AdminProfileController;
 
 Route::middleware('guest:admin')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
@@ -37,21 +38,21 @@ Route::middleware('auth:admin')->group(function () {
     })->name('analytiques');
 
 
-    Route::get('/offers', function() {
+    Route::get('/offers', function () {
         return view('backOffice.pages.offer');
     })->name('offers');
 
-    Route::get('/administrateurs', function() {
+    Route::get('/administrateurs', function () {
         return view('backOffice.pages.administrateurs');
     })->name('administrateurs');
 
-    Route::get('/offers/create', function() {
+    Route::get('/offers/create', function () {
         return view('backOffice.pages.offer-create');
     })->name('offers.create');
 
-    Route::get('/profile', function() {
-        return view('backOffice.pages.profile');
-    })->name('profile');
+    // Route::get('/profile', function () {
+    //     return view('backOffice.pages.profile');
+    // })->name('profile');
 
     Route::get('/regions', [GeoController::class, 'regions'])->name('regions');
     Route::get('/regions/{region}/districts', [GeoController::class, 'districts'])->name('districts');
@@ -63,7 +64,7 @@ Route::middleware('auth:admin')->group(function () {
     Route::get('/offersView/{offre}', [OffreController::class, 'viewOffer'])->name('offers.viewOffer');
     Route::put('/offers/{offer}', [OffreController::class, 'update'])->name('offers.update');
     Route::delete('/offers/{offre}', [OffreController::class, 'destroy'])->name('offers.destroy');
-    Route::get('/getAllOffers', [OffreController::class,'getAllOffers'])->name('getAllOffers');
+    Route::get('/getAllOffers', [OffreController::class, 'getAllOffers'])->name('getAllOffers');
     Route::post('/creat-offers', [OffreController::class, 'store'])->name('offers.store');
     Route::get('/offers/{offre}', [OffreController::class, 'getOffer'])->name('offers.show');
     Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
@@ -93,9 +94,7 @@ Route::middleware('auth:admin')->group(function () {
     Route::get('/candidatures/{candidature}/pdf', [CandidaturePdfController::class, 'downloadResponses'])
         ->name('candidatures.pdf');
 
-    //Dash
+    //Profile
+    Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
 });
-
-
-
-
