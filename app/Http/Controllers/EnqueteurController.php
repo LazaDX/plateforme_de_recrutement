@@ -25,7 +25,7 @@ class EnqueteurController extends Controller
             $enqueteurs = Enqueteur::all();
             return response()->json($enqueteurs, 200);
         } catch (\Exception $e) {
-            \Log::error('Error fetching offers: ' . $e->getMessage());
+            // \Log::error('Error fetching offers: ' . $e->getMessage());
             return response()->json(['error' => 'Unable to fetch offers'], 500);
         }
     }

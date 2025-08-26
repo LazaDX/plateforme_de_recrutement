@@ -11,6 +11,7 @@ use App\Models\Region;
 use App\Models\District;
 use App\Models\Commune;
 
+
 class ReponseFormulaire extends Model
 {
     use HasFactory;

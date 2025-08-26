@@ -25,7 +25,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <!-- Recent Activity -->
             <div class="bg-white rounded-xl shadow p-6">
-                <h2 class="text-lg font-semibold text-gray-800 mb-4">Activité récente</h2>
+                <h2 class="text-lg font-semibold text-gray-800 mb-4">Activité d'aujourd'hui</h2>
                 <div class="space-y-4">
                     <div v-for="activity in recentActivities" :key="activity.id" class="flex items-start">
                         <div class="flex-shrink-0 mt-1">
@@ -43,10 +43,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="mt-6">
+                {{-- <div class="mt-6">
                     <a href="{{ route('admin.historiques') }}"
                         class="text-blue-600 hover:text-blue-800 text-sm font-medium">Voir tout l'historique</a>
-                </div>
+                </div> --}}
             </div>
 
             <!-- Expiring Offers -->
