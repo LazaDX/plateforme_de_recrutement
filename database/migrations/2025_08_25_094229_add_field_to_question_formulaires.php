@@ -15,6 +15,7 @@ class AddFieldToQuestionFormulaires extends Migration
     {
         Schema::table('questions_formulaires', function (Blueprint $table) {
             $table->text('conditional_options')->nullable()->after('options');
+
         });
     }
 

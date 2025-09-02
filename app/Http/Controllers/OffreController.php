@@ -124,6 +124,9 @@ class OffreController extends Controller
                     isset($question['conditional_options'])) {
                     $questionData['conditional_options'] = json_encode($question['conditional_options']);
                 }
+                if ($question['type'] === 'bloc_information' && isset($question['sub_fields'])) {
+                    $questionData['sub_fields'] = json_encode($question['sub_fields']);
+                }
 
                 QuestionFormulaire::create($questionData);
                 // QuestionFormulaire::create([
@@ -173,8 +176,37 @@ class OffreController extends Controller
             'questionFormulaire.district',
             'questionFormulaire.commune'
         ])->findOrFail($offre->id);
+
+        // Ajouter les options_array et sub_fields_array pour chaque question
+        $offre->questionFormulaire->each(function($question) {
+            if ($question->options) {
+                $question->options_array = explode('|', $question->options);
+            }
+
+            if ($question->conditional_options) {
+                try {
+                    $question->conditional_options_array = is_string($question->conditional_options)
+                        ? json_decode($question->conditional_options, true)
+                        : $question->conditional_options;
+                } catch (\Exception $e) {
+                    $question->conditional_options_array = [];
+                }
+            }
+
+            if ($question->sub_fields) {
+                try {
+                    $question->sub_fields_array = is_string($question->sub_fields)
+                        ? json_decode($question->sub_fields, true)
+                        : $question->sub_fields;
+                } catch (\Exception $e) {
+                    $question->sub_fields_array = [];
+                }
+            }
+        });
+
         $regions = Region::select(['id', 'region'])->get();
         return view('frontOffice.pages.offre-details', compact('offre', 'regions'));
+
     }
 
     /**
@@ -276,7 +308,7 @@ class OffreController extends Controller
                 }
             }
 
-            QuestionFormulaire::create([
+            $questionData = [
                 'offre_id' => $offreId,
                 'label' => $question['label'],
                 'type' => $question['type'],
@@ -287,7 +319,35 @@ class OffreController extends Controller
                 'region_id' => ($question['type'] === 'geographique' && isset($question['region_id'])) ? $question['region_id'] : null,
                 'district_id' => ($question['type'] === 'geographique' && isset($question['district_id'])) ? $question['district_id'] : null,
                 'commune_id' => ($question['type'] === 'geographique' && isset($question['commune_id'])) ? $question['commune_id'] : null,
-            ]);
+            ];
+
+            if (in_array($question['type'], ['liste', 'choix_multiple']) && isset($question['options'])) {
+                $questionData['options'] = implode('|', $question['options']);
+            }
+
+            if ($question['type'] === 'choix_avec_condition' && isset($question['conditional_options'])) {
+                $questionData['conditional_options'] = json_encode($question['conditional_options']);
+            }
+
+            // NOUVEAU : Gestion des blocs d'information
+            if ($question['type'] === 'bloc_information' && isset($question['sub_fields'])) {
+                $questionData['sub_fields'] = json_encode($question['sub_fields']);
+            }
+
+            QuestionFormulaire::create($questionData);
+
+            // QuestionFormulaire::create([
+            //     'offre_id' => $offreId,
+            //     'label' => $question['label'],
+            //     'type' => $question['type'],
+            //     'obligation' => $question['obligation'] ?? false,
+            //     'all_regions' => $all_regions,
+            //     'all_districts' => $all_districts,
+            //     'all_communes' => $all_communes,
+            //     'region_id' => ($question['type'] === 'geographique' && isset($question['region_id'])) ? $question['region_id'] : null,
+            //     'district_id' => ($question['type'] === 'geographique' && isset($question['district_id'])) ? $question['district_id'] : null,
+            //     'commune_id' => ($question['type'] === 'geographique' && isset($question['commune_id'])) ? $question['commune_id'] : null,
+            // ]);
         }
 
         return response()->json([
@@ -358,7 +418,8 @@ class OffreController extends Controller
                         $constraint_level = 'district_commune';
                     }
 
-                    return [
+                     $questionData = [
+                        'id' => $question->id,
                         'type' => $question->type,
                         'label' => $question->label,
                         'obligation' => $question->obligation,
@@ -370,8 +431,78 @@ class OffreController extends Controller
                         'show_district' => in_array($constraint_level, ['all', 'region_district', 'district', 'commune', 'district_commune']),
                         'show_commune' => in_array($constraint_level, ['all', 'commune', 'district_commune']),
                     ];
-                })->toArray() : [],
-            ];
+
+
+                    // return [
+                    //     'type' => $question->type,
+                    //     'label' => $question->label,
+                    //     'obligation' => $question->obligation,
+                    //     'constraint_level' => $constraint_level,
+                    //     'region_id' => $question->region_id,
+                    //     'district_id' => $question->district_id,
+                    //     'commune_id' => $question->commune_id,
+                    //     'show_region' => in_array($constraint_level, ['all', 'region_district', 'district', 'commune', 'district_commune']),
+                    //     'show_district' => in_array($constraint_level, ['all', 'region_district', 'district', 'commune', 'district_commune']),
+                    //     'show_commune' => in_array($constraint_level, ['all', 'commune', 'district_commune']),
+                    // ];
+
+                    if ($question->options) {
+                        $questionData['options'] = explode('|', $question->options);
+                        $questionData['options_array'] = $questionData['options'];
+                    }
+
+                    if ($question->conditional_options) {
+                        try {
+                            $conditional_options = is_string($question->conditional_options)
+                                ? json_decode($question->conditional_options, true)
+                                : $question->conditional_options;
+                            $questionData['conditional_options'] = $conditional_options;
+                            $questionData['conditional_options_array'] = $conditional_options;
+                        } catch (\Exception $e) {
+                            Log::warning("Erreur parsing conditional_options pour question {$question->id}: " . $e->getMessage());
+                            $questionData['conditional_options'] = [];
+                            $questionData['conditional_options_array'] = [];
+                        }
+                    }
+
+                    if ($question->sub_fields) {
+                        try {
+                            $sub_fields = is_string($question->sub_fields)
+                                ? json_decode($question->sub_fields, true)
+                                : $question->sub_fields;
+
+                            if (is_array($sub_fields)) {
+                                $questionData['sub_fields'] = $sub_fields;
+                                $questionData['sub_fields_array'] = $sub_fields;
+                            } else {
+                                Log::warning("sub_fields n'est pas un tableau pour question {$question->id}");
+                                $questionData['sub_fields'] = [];
+                                $questionData['sub_fields_array'] = [];
+                            }
+                        } catch (\Exception $e) {
+                            Log::error("Erreur parsing sub_fields pour question {$question->id}: " . $e->getMessage());
+                            $questionData['sub_fields'] = [];
+                            $questionData['sub_fields_array'] = [];
+                        }
+                    } else {
+                        $questionData['sub_fields'] = [];
+                        $questionData['sub_fields_array'] = [];
+                    }
+
+
+                    if ($question->region) {
+                        $questionData['region'] = $question->region;
+                    }
+                    if ($question->district) {
+                        $questionData['district'] = $question->district;
+                    }
+                    if ($question->commune) {
+                        $questionData['commune'] = $question->commune;
+                    }
+
+                    return $questionData;
+                   })->toArray() : [],
+                ];
 
             return response()->json($response);
         } catch (\Exception $e) {

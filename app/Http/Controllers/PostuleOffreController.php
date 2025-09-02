@@ -80,6 +80,8 @@ class PostuleOffreController extends Controller
                         if ($question->all_communes && !$question->commune_id) {
                             $rules["reponses.{$question->id}.commune_id"] = 'required|integer|exists:communes,id';
                         }
+                    }  elseif ($question->type === 'bloc_information') {
+                        $rules["reponses.{$question->id}.valeur"] = 'required';
                     } else {
                         $rules["reponses.{$question->id}.valeur"] = 'required';
                     }
@@ -87,6 +89,7 @@ class PostuleOffreController extends Controller
             }
 
             $request->validate($rules);
+
             $candidature = PostuleOffre::create([
                 'offre_id' => $offre->id,
                 'enqueteur_id' => auth()->id(),
@@ -130,6 +133,27 @@ class PostuleOffreController extends Controller
                         }
                     }
                     $reponseData['conditions_data'] = json_encode($conditionsData);
+
+                } elseif ($question->type === 'bloc_information') {
+                    $blocsData = $request->input("reponses.{$question->id}.valeur");
+                    Log::info("Données bloc reçues:", ['blocs' => $blocsData]);
+
+                    if ($blocsData) {
+                        if (is_string($blocsData)) {
+                            $decoded = json_decode($blocsData, true);
+                            if (json_last_error() === JSON_ERROR_NONE) {
+                                $reponseData['valeur'] = $blocsData;
+                            } else {
+                                $reponseData['valeur'] = json_encode([$blocsData]);
+                            }
+                        } else {
+                            $reponseData['valeur'] = json_encode($blocsData);
+                        }
+                    } else {
+                        $reponseData['valeur'] = '[]';
+                    }
+
+                    Log::info("Valeur finale bloc:", ['valeur' => $reponseData['valeur']]);
 
                 } elseif ($question->type === 'image' || $question->type === 'fichier') {
                     if ($request->hasFile("reponses.{$question->id}.fichier")) {

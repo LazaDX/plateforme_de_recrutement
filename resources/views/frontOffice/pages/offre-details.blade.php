@@ -272,6 +272,13 @@
                                     @include('frontOffice.components.offer-details-choixCondition')
                                 </div>
 
+                                {{-- <div v-else-if="question.type === 'bloc_information'" class="space-y-3">
+                                    <div class="space-y-4">
+
+                                    </div>
+                                </div> --}}
+                                @include('frontOffice.components.offer-details-bloc-info')
+
                                 <!-- Image -->
                                 <div v-else-if="question.type === 'image'" class="space-y-3">
                                     <div
@@ -448,14 +455,14 @@
                     };
                 },
                 created() {
-                    // Initialiser les réponses pour chaque question
+                    console.log('Questions reçues:', this.questions);
                     this.questions.forEach(question => {
                         this.responses[question.id] = {
                             valeur: '',
                             region_id: question.region_id || '',
                             district_id: question.district_id || '',
                             commune_id: question.commune_id || '',
-                            selected_options: [], // Pour choix multiples
+                            selected_options: [],
                             multiple_values: [''],
                             file: null,
                             fileName: '',
@@ -463,10 +470,43 @@
                             selected_main_option: '',
                             conditions: {},
                             condition_multiple: {},
-                            condition_files: {}
+                            condition_files: {},
+                            blocs: question.type === 'bloc_information' ? [{}] : []
                         };
                         this.districts[question.id] = [];
                         this.communes[question.id] = [];
+                        if (question.type === 'bloc_information') {
+                            console.log('Bloc d\'information détecté:', question);
+                            if (question.sub_fields_array) {
+                                question.sub_fields_array_parsed = question.sub_fields_array;
+                            } else if (question.sub_fields) {
+                                try {
+                                    question.sub_fields_array_parsed = Array.isArray(question.sub_fields) ?
+                                        question.sub_fields :
+                                        (typeof question.sub_fields === 'string' ? JSON.parse(question
+                                            .sub_fields) : []);
+                                } catch (e) {
+                                    console.error(`Erreur parsing sub_fields pour la question ${question.id}:`,
+                                        e);
+                                    question.sub_fields_array = [];
+                                }
+                            }
+                            // Initialiser les sous-champs dans le premier bloc
+                            if (question.sub_fields_array_parsed && question.sub_fields_array_parsed.length >
+                                0) {
+                                const firstBloc = {};
+                                question.sub_fields_array_parsed.forEach(subField => {
+                                    if (subField.type === 'choix_multiple') {
+                                        firstBloc[subField.label + '_selected'] = [];
+                                    } else {
+                                        firstBloc[subField.label] = '';
+                                    }
+                                });
+                                this.responses[question.id].blocs = [firstBloc];
+
+                                console.log('Premier bloc initialisé:', firstBloc);
+                            }
+                        }
 
                         if (question.type === 'choix_avec_condition' && question.conditional_options) {
                             try {
@@ -512,6 +552,29 @@
                     });
                 },
                 methods: {
+                    addBlocInfo(questionId) {
+                        const question = this.questions.find(q => q.id === questionId);
+                        const newBloc = {};
+
+                        // Initialiser les valeurs par défaut pour le nouveau bloc
+                        if (question.sub_fields_array) {
+                            question.sub_fields_array.forEach(subField => {
+                                if (subField.type === 'choix_multiple') {
+                                    newBloc[subField.label + '_selected'] = [];
+                                } else {
+                                    newBloc[subField.label] = '';
+                                }
+                            });
+                        }
+
+                        this.responses[questionId].blocs.push(newBloc);
+                    },
+
+                    removeBlocInfo(questionId, blocIndex) {
+                        if (this.responses[questionId].blocs.length > 1) {
+                            this.responses[questionId].blocs.splice(blocIndex, 1);
+                        }
+                    },
                     handleMainOptionChange(questionId, optionLabel) {
                         // Réinitialiser les conditions quand on change d'option principale
                         this.responses[questionId].conditions = {};
@@ -678,7 +741,29 @@
                         Object.keys(this.responses).forEach(questionId => {
                             const response = this.responses[questionId];
                             const question = this.questions.find(q => q.id == questionId);
-                            if (question.type === 'choix_avec_condition') {
+                            if (question.type === 'bloc_information') {
+                                // Sérialiser tous les blocs d'information
+                                const blocsData = response.blocs.map((bloc, index) => {
+                                    const blocData = {};
+                                    if (question.sub_fields_array_parsed) {
+                                        question.sub_fields_array_parsed.forEach(subField => {
+                                            if (subField.type === 'choix_multiple') {
+                                                blocData[subField.label] = (bloc[subField
+                                                    .label + '_selected'] || []).join(
+                                                    ', ');
+                                            } else {
+                                                blocData[subField.label] = bloc[subField
+                                                    .label] || '';
+                                            }
+                                        });
+                                    }
+                                    return blocData;
+                                });
+
+                                formData.append(`reponses[${questionId}][valeur]`, JSON.stringify(
+                                    blocsData));
+                                console.log(`Bloc d'information ${questionId}:`, JSON.stringify(blocsData));
+                            } else if (question.type === 'choix_avec_condition') {
                                 formData.append(`reponses[${questionId}][valeur]`, response
                                     .selected_main_option || '');
 
