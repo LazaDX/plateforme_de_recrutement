@@ -29,7 +29,7 @@ class DashboardController extends Controller
 
         $recentActivities = [];
         if ($candidaturesAujourdHui > 0) {
-            $recentActivities[] = $candidaturesAujourdHui . ' nouvelles candidatures reçues aujourd\'hui';
+            $recentActivities[] = $candidaturesAujourdHui . 'nouvelles candidatures reçues aujourd\'hui';
         }
         if ($offresAujourdHui > 0) {
             $recentActivities[] = $offresAujourdHui . ' nouvelles offres publiées aujourd\'hui';
