@@ -157,7 +157,7 @@
                     @foreach ($recentActivities as $activity)
                         {
                             id: {{ $loop->index }},
-                            text: "{{ $activity }}",
+                            text: {!! json_encode($activity) !!},
                             time: "Il y a quelques minutes"
                         },
                     @endforeach
