@@ -17,7 +17,9 @@ class Offre extends Model
      protected $table = 'offres';
 
     protected $fillable = [
-        'id','nom_enquete', 'details_enquete', 'date_debut', 'date_limite', 'administrateur_id', 'status_offre', 'priorite'
+        'id','nom_enquete', 'details_enquete', 
+        'date_debut', 'date_limite', 
+        'administrateur_id', 'status_offre', 'priorite'
     ];
 
     public function administrateur()

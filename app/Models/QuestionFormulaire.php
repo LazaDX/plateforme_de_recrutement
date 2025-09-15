@@ -10,13 +10,16 @@ use App\Models\ReponseFormulaire;
 use App\Models\Region;
 use App\Models\District;
 use App\Models\Commune;
+use App\Models\Province;
 
 class QuestionFormulaire extends Model
 {
     use HasFactory;
     protected $table = 'questions_formulaires';
     protected $fillable = [
-        'id','offre_id', 'label', 'type', 'obligation',  'options', 'conditional_options',
+        'id','offre_id', 
+        'label', 'type', 'obligation',  
+        'options', 'conditional_options',
         'all_regions',
         'region_id',
         'all_districts',
@@ -70,6 +73,11 @@ class QuestionFormulaire extends Model
     public function commune()
     {
         return $this->belongsTo(Commune::class);
+    }
+
+    public function province()
+    {
+        return $this->belongsTo(Province::class);
     }
 
 }

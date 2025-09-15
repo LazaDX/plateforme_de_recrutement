@@ -17,9 +17,11 @@ class ReponseFormulaire extends Model
     protected $table = 'reponses_formulaires';
 
     protected $fillable = [
-        'id','postule_offre_id', 'question_id','region_id',
+        'id','postule_offre_id', 
+        'question_id','region_id',
         'district_id',
-        'commune_id', 'valeur', 'fichier_path', 'conditions_data',
+        'commune_id', 'valeur', 
+        'fichier_path', 'conditions_data',
         'condition_key'
     ];
 

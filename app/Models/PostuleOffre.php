@@ -16,7 +16,9 @@ class PostuleOffre extends Model
     protected $table = 'postules_offres';
 
     protected $fillable = [
-        'id','offre_id', 'enqueteur_id', 'date_postule', 'type_enqueteur', 'status_postule'
+        'id','offre_id', 'enqueteur_id', 
+        'date_postule', 'type_enqueteur', 
+        'status_postule'
     ];
 
     public function offre()
