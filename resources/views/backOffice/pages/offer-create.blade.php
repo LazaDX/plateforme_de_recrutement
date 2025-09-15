@@ -87,6 +87,7 @@
                                 <option value="liste">Liste déroulante</option>
                                 <option value="choix_multiple">Choix multiple</option>
                                 <option value="champ_multiple">Champ multiple</option>
+                                <option value="bloc_information">Bloc d'information</option>
                                 <option value="image">Image</option>
                                 <option value="fichier">Fichier PDF</option>
                                 <option value="geographique">Géographique</option>
@@ -177,6 +178,8 @@
 
                     @include('backOffice.components.offer-create-choixCondition')
 
+                    @include('backOffice.components.offer-create-bloc-info')
+
                     <button type="button" @click="addField"
                         class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                         <i class="fas fa-plus mr-2"></i>Ajouter ce champ
@@ -240,6 +243,13 @@
                     selectedDistrict: null,
                     selectedCommune: null,
                     notyf: null,
+                    newSubField: {
+                        type: 'texte',
+                        label: '',
+                        obligation: false,
+                        options: []
+                    },
+                    currentSubFieldOption: '',
                 }
             },
             mounted() {
@@ -446,6 +456,10 @@
                     if (field.type === 'champ_multiple') {
                         return 'Champ à valeurs multiples';
                     }
+                    if (field.type === 'bloc_information') {
+                        const subFieldsCount = field.sub_fields ? field.sub_fields.length : 0;
+                        return `Bloc avec ${subFieldsCount} sous-champ(s)`;
+                    }
                     if (field.constraint_level === 'all') return 'Sélection complète (Région, District, Commune)';
                     if (field.constraint_level === 'region_district') return 'Région + District';
                     if (field.constraint_level === 'region') return 'Région seule';
@@ -465,6 +479,59 @@
                         return `District + Commune (Région ${this.regions.find(r => r.id === field.region_id)?.region || ''} en lecture seule)`;
                     return 'Configuration incomplète';
                 },
+                addSubField() {
+                    if (!this.newSubField.label.trim()) {
+                        this.notyf.error('Le label du sous-champ est requis');
+                        return;
+                    }
+
+                    if ((this.newSubField.type === 'liste' || this.newSubField.type === 'choix_multiple') &&
+                        this.newSubField.options.length === 0) {
+                        this.notyf.error('Ajoutez au moins une option pour ce type');
+                        return;
+                    }
+
+                    if (!this.newField.sub_fields) {
+                        this.newField.sub_fields = [];
+                    }
+
+                    this.newField.sub_fields.push({
+                        type: this.newSubField.type,
+                        label: this.newSubField.label.trim(),
+                        obligation: Boolean(this.newSubField.obligation),
+                        options: [...this.newSubField.options]
+                    });
+
+                    this.resetNewSubField();
+                    this.notyf.success('Sous-champ ajouté avec succès !');
+                },
+
+                removeSubField(index) {
+                    this.newField.sub_fields.splice(index, 1);
+                },
+
+                addSubFieldOption() {
+                    if (this.currentSubFieldOption.trim() &&
+                        !this.newSubField.options.includes(this.currentSubFieldOption.trim())) {
+                        this.newSubField.options.push(this.currentSubFieldOption.trim());
+                        this.currentSubFieldOption = '';
+                    }
+                },
+
+                removeSubFieldOption(index) {
+                    this.newSubField.options.splice(index, 1);
+                },
+
+                resetNewSubField() {
+                    this.newSubField = {
+                        type: 'texte',
+                        label: '',
+                        obligation: false,
+                        options: []
+                    };
+                    this.currentSubFieldOption = '';
+                },
+
                 addField() {
                     if (!this.newField.label.trim()) {
                         this.notyf.error('Le label est requis');
@@ -499,6 +566,13 @@
                         return;
                     }
 
+                    if (this.newField.type === 'bloc_information') {
+                        if (!this.newField.sub_fields || this.newField.sub_fields.length === 0) {
+                            this.notyf.error('Ajoutez au moins un sous-champ pour le bloc d\'information');
+                            return;
+                        }
+                    }
+
                     // Créer une copie profonde du champ pour éviter les références partagées
                     const fieldToAdd = {
                         type: this.newField.type,
@@ -507,6 +581,8 @@
                         options: Array.isArray(this.newField.options) ? [...this.newField.options] : [],
                         conditional_options: this.newField.conditional_options ? JSON.parse(JSON.stringify(this
                             .newField.conditional_options)) : [],
+                        sub_fields: this.newField.sub_fields ? JSON.parse(JSON.stringify(this.newField
+                            .sub_fields)) : [],
                         constraint_level: this.newField.constraint_level,
                         region_id: this.newField.region_id,
                         district_id: this.newField.district_id,
@@ -528,6 +604,7 @@
                         obligation: false,
                         options: [],
                         conditional_options: [],
+                        sub_fields: [],
                         constraint_level: 'all',
                         region_id: null,
                         district_id: null,
@@ -541,6 +618,7 @@
                     this.districts = [];
                     this.communes = [];
                     this.resetNewCondition();
+                    this.resetNewSubField();
                 },
                 async saveOffre() {
                     // Validation côté client
@@ -594,6 +672,17 @@
                                 if (field.type === 'choix_avec_condition' && Array.isArray(field
                                         .conditional_options)) {
                                     questionData.conditional_options = field.conditional_options;
+                                }
+
+                                if (field.type === 'bloc_information' && Array.isArray(field
+                                        .sub_fields)) {
+                                    questionData.sub_fields = field.sub_fields.map(sub => ({
+                                        label: sub.label || '',
+                                        type: sub.type || 'texte',
+                                        obligation: Boolean(sub.obligation),
+                                        options: Array.isArray(sub.options) ? sub
+                                            .options : []
+                                    }));
                                 }
 
                                 return questionData;
