@@ -642,13 +642,12 @@
                                 nom_enquete: this.form.nom_enquete || '',
                                 details_enquete: this.form.details_enquete || '',
                                 date_debut: this.form.date_debut ||
-                                    null, // Ajoutez cette ligne si vous avez un champ date_debut
+                                    null,
                                 date_limite: this.form.date_limite || '',
                                 priorite: this.form.priorite || 'moyenne',
                                 status_offre: this.form.status_offre || 'publiee'
                             },
                             formulaire: this.formulaire.map(field => {
-                                // Créer l'objet de base pour chaque question
                                 const questionData = {
                                     label: field.label || '',
                                     type: field.type || 'texte',
@@ -689,7 +688,7 @@
                             })
                         };
 
-                        console.log('Données envoyées:', payload); // Pour déboguer
+                        console.log('Données envoyées:', payload); 
 
                         const response = await axios.post('{{ route('admin.offers.store') }}', payload, {
                             headers: {

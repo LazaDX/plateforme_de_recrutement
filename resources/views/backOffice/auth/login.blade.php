@@ -38,8 +38,9 @@
 
 <body>
     <div class="login-card bg-white mx-4">
-        <div class="bg-blue-600 py-6 px-8 text-center">
-            <h1 class="text-2xl font-bold text-white">INSTAT ADMIN</h1>
+        <div class="bg-white border-b  py-6 px-8 text-center flex flex-col gap-4">
+            <img src="{{ asset('img/instat-logo.png') }}" class="h-28 px-24" alt="">
+            <h1 class="text-gray-600 mt-4">Plateforme d'administration centralisée</h1>
         </div>
         <div class="p-8">
             @if (session('status'))
@@ -99,10 +100,6 @@
                     <i class="fas fa-sign-in-alt mr-2"></i> Se connecter
                 </button>
             </form>
-        </div>
-
-        <div class="bg-gray-50 px-8 py-4 text-center border-t border-gray-200">
-            <p class="text-sm text-gray-600">© 2025 INSTAT. Tous droits réservés.</p>
         </div>
     </div>
 

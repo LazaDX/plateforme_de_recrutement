@@ -17,13 +17,7 @@ class QuestionFormulaire extends Model
     use HasFactory;
     protected $table = 'questions_formulaires';
     protected $fillable = [
-<<<<<<< HEAD
-        'id','offre_id', 
-        'label', 'type', 'obligation',  
-        'options', 'conditional_options',
-=======
         'id','offre_id', 'label', 'type', 'obligation',  'options', 'conditional_options', 'sub_fields',
->>>>>>> 81b609f7cca9351fb4de70540eabef5a479117f6
         'all_regions',
         'region_id',
         'all_districts',

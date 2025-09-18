@@ -142,7 +142,7 @@ class OffreController extends Controller
                 //     'commune_id' => $question['type'] === 'geographique' ? ($question['commune_id'] ?? null) : null,
                 // ]);
             }
-
+              
             return response()->json([
                 'message' => 'Offre créée avec succès !',
                 'offre_id' => $offre->id
