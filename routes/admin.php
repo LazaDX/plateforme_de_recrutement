@@ -10,6 +10,7 @@ use App\Http\Controllers\CandidatureExportController;
 use App\Http\Controllers\CandidaturePdfController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminProfileController;
+use App\Http\Controllers\AdminController;
 
 Route::middleware('guest:admin')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
@@ -97,4 +98,12 @@ Route::middleware('auth:admin')->group(function () {
     //Profile
     Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
+
+  
+    Route::get('/administrateurs', [AdminController::class, 'create'])->name('administrateurs');
+
+
+    // Route::get('/administrateurs/create', [AdminController::class, 'create'])->name('admin.administrateurs.create');
+    Route::post('/administrateurs', [AdminController::class, 'store'])->name('admin.administrateurs.store');
+
 });
