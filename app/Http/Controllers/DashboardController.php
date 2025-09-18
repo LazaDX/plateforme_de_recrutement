@@ -53,7 +53,10 @@ class DashboardController extends Controller
             '2 offres ont été publiées cette semaine',
             '1 offre expire dans 3 jours',
             'Nouvel enquêteur inscrit: Jean Dupont',
-            'Mise à jour du profil administrateur'
+            'Mise à jour du profil administrateur',
+            'Mise à jour du profil administrateur',
+            'Mise à jour du profil administrateur',
+            
         ];
 
         // Récupérer les offres expirant bientôt
