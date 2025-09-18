@@ -43,9 +43,9 @@ Route::middleware('auth:admin')->group(function () {
         return view('backOffice.pages.offer');
     })->name('offers');
 
-    Route::get('/administrateurs', function () {
-        return view('backOffice.pages.administrateurs');
-    })->name('administrateurs');
+    // Route::get('/administrateurs', function () {
+    //     return view('backOffice.pages.administrateurs');
+    // })->name('administrateurs');
 
     Route::get('/offers/create', function () {
         return view('backOffice.pages.offer-create');
@@ -99,11 +99,8 @@ Route::middleware('auth:admin')->group(function () {
     Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
 
-  
-    Route::get('/administrateurs', [AdminController::class, 'create'])->name('administrateurs');
 
-
-    // Route::get('/administrateurs/create', [AdminController::class, 'create'])->name('admin.administrateurs.create');
-    Route::post('/administrateurs', [AdminController::class, 'store'])->name('admin.administrateurs.store');
-
+     // Gestion Admin
+    Route::get('/administrateurs', [AdminController::class, 'index'])->name('administrateurs.index');
+    Route::post('/administrateurs', [AdminController::class, 'store'])->name('administrateurs.store');
 });

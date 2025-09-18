@@ -14,13 +14,16 @@ use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
-    public function create()
+    public function index()
     {
+        // Récupérer tous les administrateurs avec leurs relations
+        $administrateurs = Administrateur::with(['role', 'direction', 'poste'])->get();
+        
         $roles = Role::all();
         $directions = Direction::all();
         $postes = Poste::all();
 
-        return view('backOffice.pages.administrateurs', compact('roles', 'directions', 'postes'));
+        return view('backOffice.pages.administrateurs', compact('administrateurs', 'roles', 'directions', 'postes'));
     }
 
     public function store(Request $request)
@@ -50,6 +53,26 @@ class AdminController extends Controller
             'status' => 'actif',
         ]);
 
-        return response()->json(['message' => 'Administrateur créé avec succès', 'admin' => $admin], 201);
+        // Charger les relations pour la réponse
+        $admin->load(['role', 'direction', 'poste']);
+
+        return response()->json([
+            'message' => 'Administrateur créé avec succès', 
+            'admin' => $admin
+        ], 201);
+    }
+
+    // Méthode pour récupérer un administrateur spécifique
+    public function show($id)
+    {
+        $admin = Administrateur::with(['role', 'direction', 'poste'])->findOrFail($id);
+        return response()->json($admin);
+    }
+
+    // Méthode pour récupérer tous les administrateurs (API)
+    public function getAllAdministrateurs()
+    {
+        $administrateurs = Administrateur::with(['role', 'direction', 'poste'])->get();
+        return response()->json($administrateurs);
     }
 }
