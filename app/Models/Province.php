@@ -31,7 +31,8 @@ class Province extends Model
 
     protected $table = 'provinces';
 
-    protected $fillable = ['id', 'nom_province'];
+    protected $fillable = ['id', 
+    'nom_province'];
 
     public function region()
     {

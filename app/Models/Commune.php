@@ -34,7 +34,9 @@ class Commune extends Model
 
     protected $table = 'communes';
 
-    protected $fillable = ['id', 'code_commune', 'commune', 'district_id'];
+    protected $fillable = ['id', 
+    'code_commune', 'commune', 
+    'district_id'];
 
     public function district()
     {

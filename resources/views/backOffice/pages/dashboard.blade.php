@@ -10,7 +10,7 @@
                 class="rounded-lg shadow p-6 transition-all">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-sm font-medium text-gray-500">@{{ card.title }}</p>
+                        <p class="text-xs font-medium text-gray-500">@{{ card.title }}</p>
                         <p class="text-2xl font-semibold text-gray-800">@{{ card.value }}</p>
                     </div>
                     <div :class="card.iconBg" class="p-3 rounded-full">
@@ -25,7 +25,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <!-- Recent Activity -->
             <div class="bg-white rounded-xl shadow p-6">
-                <h2 class="text-lg font-semibold text-gray-800 mb-4">Activité d'aujourd'hui</h2>
+                <h2 class="text-lg font-semibold text-gray-800 mb-4">Vos activités</h2>
                 <div class="space-y-4">
                     <div v-for="activity in recentActivities" :key="activity.id" class="flex items-start">
                         <div class="flex-shrink-0 mt-1">
@@ -43,17 +43,13 @@
                         </div>
                     </div>
                 </div>
-                {{-- <div class="mt-6">
-                    <a href="{{ route('admin.historiques') }}"
-                        class="text-blue-600 hover:text-blue-800 text-sm font-medium">Voir tout l'historique</a>
-                </div> --}}
             </div>
 
             <!-- Expiring Offers -->
             <div class="bg-white rounded-xl shadow p-6">
                 <h2 class="text-lg font-semibold text-gray-800 mb-4">Offres expirant bientôt</h2>
                 <div class="space-y-4">
-                    <div v-for="offer in offresBientot" :key="offer.id" class="flex items-start">
+                    <div v-for="offer in filteredOffresBientot" :key="offer.id" class="flex items-start">
                         <div class="flex-shrink-0 mt-1">
                             <div class="h-8 w-8 rounded-full bg-red-100 flex items-center justify-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-600" fill="none"
@@ -76,6 +72,9 @@
                             </p>
                         </div>
                     </div>
+                    <div v-if="filteredOffresBientot.length === 0" class="text-center text-gray-500">
+                        Aucune offre expirant bientôt.
+                    </div>
                 </div>
                 <div class="mt-6">
                     <a href="{{ route('admin.offers') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">Voir
@@ -86,7 +85,7 @@
 
         <!-- Applications Chart -->
         <div class="bg-white rounded-xl shadow p-6">
-            <h2 class="text-lg font-semibold text-gray-800 mb-4">Candidatures par jour (7 derniers jours)</h2>
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">Candidatures des 7 derniers jours</h2>
             <canvas id="candidaturesChart" class="h-64 w-full"></canvas>
         </div>
     </div>
@@ -100,7 +99,8 @@
         const {
             createApp,
             ref,
-            onMounted
+            onMounted,
+            computed
         } = Vue;
 
         createApp({
@@ -141,10 +141,12 @@
                     },
                     {
                         id: 4,
-                        title: 'Taux de conversion',
-                        value: '24.5%',
-                        extra: '+2.5% vs mois dernier',
-                        bgClass: 'bg-white  p-6',
+                        title: "Candidature par enquêteur",
+                        value: {{ $stats['taux_de_conversion'] }} + '%',
+                        extra: {{ $stats['taux_de_conversion_difference'] }} > 0 
+                            ? '+{{ $stats['taux_de_conversion_difference'] }}% vs mois dernier' 
+                            : '{{ $stats['taux_de_conversion_difference'] }}% vs mois dernier',
+                        bgClass: 'bg-white p-6',
                         iconBg: 'bg-orange-100',
                         icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -169,10 +171,18 @@
                         {
                             id: {{ $offre->id }},
                             nom_enquete: "{{ $offre->nom_enquete }}",
-                            date_limite: "{{ \Carbon\Carbon::parse($offre->date_limite)->format('Y-m-d') }}"
+                            date_limite: "{{ \Carbon\Carbon::parse($offre->date_limite)->format('Y-m-d') }}",
+                            status_offre: "{{ $offre->status_offre }}"
                         },
                     @endforeach
                 ]);
+
+                // Filtrer les offres non expirées
+                const filteredOffresBientot = computed(() => {
+                    return offresBientot.value.filter(offer => {
+                        return calculateDaysLeft(offer.date_limite) > 0 && offer.status_offre !== 'fermer';
+                    });
+                });
 
                 // Calculate Days Left
                 const calculateDaysLeft = (date) => {
@@ -233,6 +243,7 @@
                     statsCards,
                     recentActivities,
                     offresBientot,
+                    filteredOffresBientot,
                     calculateDaysLeft,
                     dayjs
                 };

@@ -35,7 +35,8 @@ class AccesOffre extends Model
     protected $table = 'acces_offres';
 
     protected $fillable = [
-        'id','offre_id', 'administrateur_id', 'etat'
+        'id','offre_id', 
+        'administrateur_id', 'etat'
     ];
 
     public function offre()

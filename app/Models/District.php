@@ -37,7 +37,9 @@ class District extends Model
 
     protected $table = 'districts';
 
-    protected $fillable = ['id', 'code_district', 'district', 'region_id'];
+    protected $fillable = ['id', 
+    'code_district', 'district', 
+    'region_id'];
 
     public function region()
     {

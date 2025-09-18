@@ -87,6 +87,7 @@
                                 <option value="liste">Liste déroulante</option>
                                 <option value="choix_multiple">Choix multiple</option>
                                 <option value="champ_multiple">Champ multiple</option>
+                                <option value="bloc_information">Bloc d'information</option>
                                 <option value="image">Image</option>
                                 <option value="fichier">Fichier PDF</option>
                                 <option value="geographique">Géographique</option>
@@ -177,6 +178,8 @@
 
                     @include('backOffice.components.offer-create-choixCondition')
 
+                    @include('backOffice.components.offer-create-bloc-info')
+
                     <button type="button" @click="addField"
                         class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                         <i class="fas fa-plus mr-2"></i>Ajouter ce champ
@@ -194,6 +197,7 @@
     </div>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://unpkg.com/notyf@3/notyf.min.js"></script>
     <script>
         const {
             createApp
@@ -240,15 +244,36 @@
                     selectedDistrict: null,
                     selectedCommune: null,
                     notyf: null,
+                    newSubField: {
+                        type: 'texte',
+                        label: '',
+                        obligation: false,
+                        options: []
+                    },
+                    currentSubFieldOption: '',
                 }
             },
             mounted() {
                 this.notyf = new Notyf({
-                    duration: 4000,
                     position: {
                         x: 'right',
                         y: 'top'
-                    }
+                    },
+                    dismissible: true,                 
+                    types: [
+                        {
+                            type: 'error',
+                            background: '#FA5252',
+                            duration: 5000,    
+                            dismissible: true
+                        },
+                        {
+                            type: 'success',
+                            background: '#51CF66',
+                            duration: 3000,
+                            dismissible: true
+                        }
+                    ]
                 });
                 this.loadRegions();
                 document.addEventListener('trix-change', () => {
@@ -318,6 +343,7 @@
                         this.regions = response.data;
                     } catch (error) {
                         console.error('Erreur chargement régions', error);
+                        this.notyf.dismissAll();
                         this.notyf.error('Impossible de charger les régions');
                     }
                 },
@@ -334,6 +360,7 @@
                         this.districts = response.data;
                     } catch (error) {
                         console.error('Erreur chargement districts', error);
+                        this.notyf.dismissAll();
                         this.notyf.error('Impossible de charger les districts');
                     }
                 },
@@ -347,6 +374,7 @@
                         this.communes = response.data;
                     } catch (error) {
                         console.error('Erreur chargement communes', error);
+                        this.notyf.dismissAll();
                         this.notyf.error('Impossible de charger les communes');
                     }
                 },
@@ -376,12 +404,14 @@
 
                 addConditionToOption(optIndex) {
                     if (!this.newCondition.label.trim()) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Le label de la condition est requis');
                         return;
                     }
 
                     if ((this.newCondition.type === 'liste' || this.newCondition.type === 'choix_multiple') &&
                         this.newCondition.options.length === 0) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Ajoutez au moins une option pour ce type');
                         return;
                     }
@@ -446,6 +476,10 @@
                     if (field.type === 'champ_multiple') {
                         return 'Champ à valeurs multiples';
                     }
+                    if (field.type === 'bloc_information') {
+                        const subFieldsCount = field.sub_fields ? field.sub_fields.length : 0;
+                        return `Bloc avec ${subFieldsCount} sous-champ(s)`;
+                    }
                     if (field.constraint_level === 'all') return 'Sélection complète (Région, District, Commune)';
                     if (field.constraint_level === 'region_district') return 'Région + District';
                     if (field.constraint_level === 'region') return 'Région seule';
@@ -465,19 +499,78 @@
                         return `District + Commune (Région ${this.regions.find(r => r.id === field.region_id)?.region || ''} en lecture seule)`;
                     return 'Configuration incomplète';
                 },
+                addSubField() {
+                    if (!this.newSubField.label.trim()) {
+                        this.notyf.dismissAll();
+                        this.notyf.error('Le label du sous-champ est requis');
+                        return;
+                    }
+
+                    if ((this.newSubField.type === 'liste' || this.newSubField.type === 'choix_multiple') &&
+                        this.newSubField.options.length === 0) {
+                        this.notyf.dismissAll();
+                        this.notyf.error('Ajoutez au moins une option pour ce type');
+                        return;
+                    }
+
+                    if (!this.newField.sub_fields) {
+                        this.newField.sub_fields = [];
+                    }
+
+                    this.newField.sub_fields.push({
+                        type: this.newSubField.type,
+                        label: this.newSubField.label.trim(),
+                        obligation: Boolean(this.newSubField.obligation),
+                        options: [...this.newSubField.options]
+                    });
+
+                    this.resetNewSubField();
+                    this.notyf.dismissAll();
+                
+                },
+
+                removeSubField(index) {
+                    this.newField.sub_fields.splice(index, 1);
+                },
+
+                addSubFieldOption() {
+                    if (this.currentSubFieldOption.trim() &&
+                        !this.newSubField.options.includes(this.currentSubFieldOption.trim())) {
+                        this.newSubField.options.push(this.currentSubFieldOption.trim());
+                        this.currentSubFieldOption = '';
+                    }
+                },
+
+                removeSubFieldOption(index) {
+                    this.newSubField.options.splice(index, 1);
+                },
+
+                resetNewSubField() {
+                    this.newSubField = {
+                        type: 'texte',
+                        label: '',
+                        obligation: false,
+                        options: []
+                    };
+                    this.currentSubFieldOption = '';
+                },
+
                 addField() {
                     if (!this.newField.label.trim()) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Le label est requis');
                         return;
                     }
 
                     if ((this.newField.type === 'liste' || this.newField.type === 'choix_multiple') &&
                         (!this.newField.options || this.newField.options.length === 0)) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Ajoutez au moins une option');
                         return;
                     }
                     if (this.newField.type === 'choix_avec_condition') {
                         if (this.newField.conditional_options.length === 0) {
+                            this.notyf.dismissAll();
                             this.notyf.error('Ajoutez au moins une option avec condition');
                             return;
                         }
@@ -495,8 +588,17 @@
                         }
                     }
                     if (this.newField.type === 'geographique' && !this.isConfigurationValid) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Veuillez compléter la configuration géographique');
                         return;
+                    }
+
+                    if (this.newField.type === 'bloc_information') {
+                        if (!this.newField.sub_fields || this.newField.sub_fields.length === 0) {
+                            this.notyf.dismissAll();
+                            this.notyf.error('Ajoutez au moins un sous-champ pour le bloc d\'information');
+                            return;
+                        }
                     }
 
                     // Créer une copie profonde du champ pour éviter les références partagées
@@ -507,6 +609,8 @@
                         options: Array.isArray(this.newField.options) ? [...this.newField.options] : [],
                         conditional_options: this.newField.conditional_options ? JSON.parse(JSON.stringify(this
                             .newField.conditional_options)) : [],
+                        sub_fields: this.newField.sub_fields ? JSON.parse(JSON.stringify(this.newField
+                            .sub_fields)) : [],
                         constraint_level: this.newField.constraint_level,
                         region_id: this.newField.region_id,
                         district_id: this.newField.district_id,
@@ -518,7 +622,8 @@
 
                     this.formulaire.push(fieldToAdd);
                     this.resetNewField();
-                    this.notyf.success('Champ ajouté avec succès !');
+                    this.notyf.dismissAll();
+                  
                 },
 
                 resetNewField() {
@@ -528,6 +633,7 @@
                         obligation: false,
                         options: [],
                         conditional_options: [],
+                        sub_fields: [],
                         constraint_level: 'all',
                         region_id: null,
                         district_id: null,
@@ -541,18 +647,22 @@
                     this.districts = [];
                     this.communes = [];
                     this.resetNewCondition();
+                    this.resetNewSubField();
                 },
                 async saveOffre() {
                     // Validation côté client
                     if (!this.form.nom_enquete.trim()) {
+                        this.notyf.dismissAll();
                         this.notyf.error("Le nom de l'enquête est requis.");
                         return;
                     }
                     if (!this.form.date_limite) {
+                        this.notyf.dismissAll();
                         this.notyf.error("La date limite est requise.");
                         return;
                     }
                     if (this.formulaire.length === 0) {
+                        this.notyf.dismissAll();
                         this.notyf.error("Ajoutez au moins une question.");
                         return;
                     }
@@ -564,13 +674,12 @@
                                 nom_enquete: this.form.nom_enquete || '',
                                 details_enquete: this.form.details_enquete || '',
                                 date_debut: this.form.date_debut ||
-                                    null, // Ajoutez cette ligne si vous avez un champ date_debut
+                                    null,
                                 date_limite: this.form.date_limite || '',
                                 priorite: this.form.priorite || 'moyenne',
                                 status_offre: this.form.status_offre || 'publiee'
                             },
                             formulaire: this.formulaire.map(field => {
-                                // Créer l'objet de base pour chaque question
                                 const questionData = {
                                     label: field.label || '',
                                     type: field.type || 'texte',
@@ -591,16 +700,27 @@
                                     questionData.commune_id = field.commune_id || null;
                                 }
 
-                                if (field.type === 'choix_avec_condition' && Array.isArray(field
+                                if (field.type === 'choix_avec_cosndition' && Array.isArray(field
                                         .conditional_options)) {
                                     questionData.conditional_options = field.conditional_options;
+                                }
+
+                                if (field.type === 'bloc_information' && Array.isArray(field
+                                        .sub_fields)) {
+                                    questionData.sub_fields = field.sub_fields.map(sub => ({
+                                        label: sub.label || '',
+                                        type: sub.type || 'texte',
+                                        obligation: Boolean(sub.obligation),
+                                        options: Array.isArray(sub.options) ? sub
+                                            .options : []
+                                    }));
                                 }
 
                                 return questionData;
                             })
                         };
 
-                        console.log('Données envoyées:', payload); // Pour déboguer
+                        console.log('Données envoyées:', payload); 
 
                         const response = await axios.post('{{ route('admin.offers.store') }}', payload, {
                             headers: {
@@ -609,7 +729,7 @@
                                     ?.getAttribute('content') || ''
                             }
                         });
-
+                        this.notyf.dismissAll();
                         this.notyf.success('Offre créée avec succès !');
                         setTimeout(() => {
                             window.location.href = '{{ route('admin.offers') }}';
@@ -630,7 +750,7 @@
                             const errors = Object.values(error.response.data.messages).flat();
                             errorMessage = errors.join(', ');
                         }
-
+                        this.notyf.dismissAll();
                         this.notyf.error(errorMessage);
                     }
                 }

@@ -46,7 +46,12 @@ class Enqueteur extends Authenticatable
     protected $table = 'enqueteurs';
 
     protected $fillable = [
-        'id','nom', 'prenom', 'email', 'password', 'date_de_naissance', 'photo', 'diplomes', 'experiences'
+        'id','nom', 'prenom', 
+        'email', 'password', 
+        'date_de_naissance', 
+        'photo', 
+        'diplomes', 
+        'experiences'
     ];
 
     public function postuleOffre()

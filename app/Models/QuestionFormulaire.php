@@ -10,6 +10,7 @@ use App\Models\ReponseFormulaire;
 use App\Models\Region;
 use App\Models\District;
 use App\Models\Commune;
+use App\Models\Province;
 
 /**
  * App\Models\QuestionFormulaire
@@ -59,7 +60,7 @@ class QuestionFormulaire extends Model
     use HasFactory;
     protected $table = 'questions_formulaires';
     protected $fillable = [
-        'id','offre_id', 'label', 'type', 'obligation',  'options', 'conditional_options',
+        'id','offre_id', 'label', 'type', 'obligation',  'options', 'conditional_options', 'sub_fields',
         'all_regions',
         'region_id',
         'all_districts',
@@ -73,7 +74,8 @@ class QuestionFormulaire extends Model
         'all_regions'   => 'boolean',
         'all_districts' => 'boolean',
         'all_communes'  => 'boolean',
-        'conditional_options' => 'array'
+        'conditional_options' => 'array',
+        'sub_fields' => 'array',
     ];
 
     public function getConditionalOptionsArrayAttribute()
@@ -113,6 +115,11 @@ class QuestionFormulaire extends Model
     public function commune()
     {
         return $this->belongsTo(Commune::class);
+    }
+
+    public function province()
+    {
+        return $this->belongsTo(Province::class);
     }
 
 }
