@@ -13,11 +13,12 @@ use App\Models\Offre;
 use App\Models\Region;
 
 
+
 Route::middleware('auth')->group(function () {
 
     Route::get('/enqueteur/profile', [EnqueteurController::class, 'edit'])->name('enqueteur.profile.edit');
     Route::post('/enqueteur/profile', [EnqueteurController::class, 'update'])
-         ->name('enqueteur.profile.update');
+        ->name('enqueteur.profile.update');
 
     Route::get('/enqueteur/offre', [OffreController::class, 'index'])
         ->name('enqueteur.offre');
@@ -34,7 +35,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/offres/{offre}/postuler', [PostuleOffreController::class, 'store'])
         ->name('enqueteur.offre.postuler');
+
+  
 });
 
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

@@ -197,6 +197,7 @@
     </div>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://unpkg.com/notyf@3/notyf.min.js"></script>
     <script>
         const {
             createApp
@@ -254,11 +255,25 @@
             },
             mounted() {
                 this.notyf = new Notyf({
-                    duration: 4000,
                     position: {
                         x: 'right',
                         y: 'top'
-                    }
+                    },
+                    dismissible: true,                 
+                    types: [
+                        {
+                            type: 'error',
+                            background: '#FA5252',
+                            duration: 5000,    
+                            dismissible: true
+                        },
+                        {
+                            type: 'success',
+                            background: '#51CF66',
+                            duration: 3000,
+                            dismissible: true
+                        }
+                    ]
                 });
                 this.loadRegions();
                 document.addEventListener('trix-change', () => {
@@ -328,6 +343,7 @@
                         this.regions = response.data;
                     } catch (error) {
                         console.error('Erreur chargement régions', error);
+                        this.notyf.dismissAll();
                         this.notyf.error('Impossible de charger les régions');
                     }
                 },
@@ -344,6 +360,7 @@
                         this.districts = response.data;
                     } catch (error) {
                         console.error('Erreur chargement districts', error);
+                        this.notyf.dismissAll();
                         this.notyf.error('Impossible de charger les districts');
                     }
                 },
@@ -357,6 +374,7 @@
                         this.communes = response.data;
                     } catch (error) {
                         console.error('Erreur chargement communes', error);
+                        this.notyf.dismissAll();
                         this.notyf.error('Impossible de charger les communes');
                     }
                 },
@@ -386,12 +404,14 @@
 
                 addConditionToOption(optIndex) {
                     if (!this.newCondition.label.trim()) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Le label de la condition est requis');
                         return;
                     }
 
                     if ((this.newCondition.type === 'liste' || this.newCondition.type === 'choix_multiple') &&
                         this.newCondition.options.length === 0) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Ajoutez au moins une option pour ce type');
                         return;
                     }
@@ -481,12 +501,14 @@
                 },
                 addSubField() {
                     if (!this.newSubField.label.trim()) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Le label du sous-champ est requis');
                         return;
                     }
 
                     if ((this.newSubField.type === 'liste' || this.newSubField.type === 'choix_multiple') &&
                         this.newSubField.options.length === 0) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Ajoutez au moins une option pour ce type');
                         return;
                     }
@@ -503,7 +525,8 @@
                     });
 
                     this.resetNewSubField();
-                    this.notyf.success('Sous-champ ajouté avec succès !');
+                    this.notyf.dismissAll();
+                
                 },
 
                 removeSubField(index) {
@@ -534,17 +557,20 @@
 
                 addField() {
                     if (!this.newField.label.trim()) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Le label est requis');
                         return;
                     }
 
                     if ((this.newField.type === 'liste' || this.newField.type === 'choix_multiple') &&
                         (!this.newField.options || this.newField.options.length === 0)) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Ajoutez au moins une option');
                         return;
                     }
                     if (this.newField.type === 'choix_avec_condition') {
                         if (this.newField.conditional_options.length === 0) {
+                            this.notyf.dismissAll();
                             this.notyf.error('Ajoutez au moins une option avec condition');
                             return;
                         }
@@ -562,12 +588,14 @@
                         }
                     }
                     if (this.newField.type === 'geographique' && !this.isConfigurationValid) {
+                        this.notyf.dismissAll();
                         this.notyf.error('Veuillez compléter la configuration géographique');
                         return;
                     }
 
                     if (this.newField.type === 'bloc_information') {
                         if (!this.newField.sub_fields || this.newField.sub_fields.length === 0) {
+                            this.notyf.dismissAll();
                             this.notyf.error('Ajoutez au moins un sous-champ pour le bloc d\'information');
                             return;
                         }
@@ -594,7 +622,8 @@
 
                     this.formulaire.push(fieldToAdd);
                     this.resetNewField();
-                    this.notyf.success('Champ ajouté avec succès !');
+                    this.notyf.dismissAll();
+                  
                 },
 
                 resetNewField() {
@@ -623,14 +652,17 @@
                 async saveOffre() {
                     // Validation côté client
                     if (!this.form.nom_enquete.trim()) {
+                        this.notyf.dismissAll();
                         this.notyf.error("Le nom de l'enquête est requis.");
                         return;
                     }
                     if (!this.form.date_limite) {
+                        this.notyf.dismissAll();
                         this.notyf.error("La date limite est requise.");
                         return;
                     }
                     if (this.formulaire.length === 0) {
+                        this.notyf.dismissAll();
                         this.notyf.error("Ajoutez au moins une question.");
                         return;
                     }
@@ -642,13 +674,12 @@
                                 nom_enquete: this.form.nom_enquete || '',
                                 details_enquete: this.form.details_enquete || '',
                                 date_debut: this.form.date_debut ||
-                                    null, // Ajoutez cette ligne si vous avez un champ date_debut
+                                    null,
                                 date_limite: this.form.date_limite || '',
                                 priorite: this.form.priorite || 'moyenne',
                                 status_offre: this.form.status_offre || 'publiee'
                             },
                             formulaire: this.formulaire.map(field => {
-                                // Créer l'objet de base pour chaque question
                                 const questionData = {
                                     label: field.label || '',
                                     type: field.type || 'texte',
@@ -669,7 +700,7 @@
                                     questionData.commune_id = field.commune_id || null;
                                 }
 
-                                if (field.type === 'choix_avec_condition' && Array.isArray(field
+                                if (field.type === 'choix_avec_cosndition' && Array.isArray(field
                                         .conditional_options)) {
                                     questionData.conditional_options = field.conditional_options;
                                 }
@@ -689,7 +720,7 @@
                             })
                         };
 
-                        console.log('Données envoyées:', payload); // Pour déboguer
+                        console.log('Données envoyées:', payload); 
 
                         const response = await axios.post('{{ route('admin.offers.store') }}', payload, {
                             headers: {
@@ -698,7 +729,7 @@
                                     ?.getAttribute('content') || ''
                             }
                         });
-
+                        this.notyf.dismissAll();
                         this.notyf.success('Offre créée avec succès !');
                         setTimeout(() => {
                             window.location.href = '{{ route('admin.offers') }}';
@@ -719,7 +750,7 @@
                             const errors = Object.values(error.response.data.messages).flat();
                             errorMessage = errors.join(', ');
                         }
-
+                        this.notyf.dismissAll();
                         this.notyf.error(errorMessage);
                     }
                 }

@@ -36,7 +36,7 @@
 <body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-50 to-blue-50">
     <div class="form-container w-full max-w-md mx-4 bg-white rounded-xl overflow-hidden p-8">
         <div class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-gray-800">Inscription Enquêteur</h1>
+            <h1 class="text-3xl font-bold text-gray-800">Inscription</h1>
             <p class="text-gray-600 mt-2">Créez votre compte pour commencer</p>
         </div>
 
