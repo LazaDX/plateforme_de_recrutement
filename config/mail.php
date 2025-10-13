@@ -44,6 +44,11 @@ return [
             'timeout' => null,
             'auth_mode' => null,
         ],
+        'mailjet' => [
+        'transport' => 'mailjet',
+        'api_key' => env('MAILJET_APIKEY'),
+        'api_secret' => env('MAILJET_APISECRET'),
+    ],
 
         'ses' => [
             'transport' => 'ses',

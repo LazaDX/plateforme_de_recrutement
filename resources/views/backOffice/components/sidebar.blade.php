@@ -24,11 +24,13 @@
                 <span>Offres d'enquêtes</span>
             </a>
 
+            @if(in_array(auth()->guard('admin')->user()->role->nom_role, ['Super Admin', 'Admin']))
             <a href="{{ route('admin.enqueteurs') }}"
                 class="flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-all duration-200 {{ request()->routeIs('admin.enqueteurs') ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900' }}">
                 <i class="fas fa-users mr-3 h-5 w-5"></i>
                 <span>Enquêteurs</span>
             </a>
+            @endif
 
             <a href="{{ route('admin.analytiques') }}"
                 class="flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-all duration-200 {{ request()->routeIs('admin.analytiques') ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900' }}">
@@ -36,11 +38,14 @@
                 <span>Analytiques</span>
             </a>
 
+            @if(in_array(auth()->guard('admin')->user()->role->nom_role, ['Super Admin', 'Admin']))
+            {{-- @if(auth()->guard('admin')->user()->role->nom_role === 'Super Admin') --}}
             <a href="{{ route('admin.administrateurs.index') }}"
                 class="flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-all duration-200 {{ request()->routeIs('admin.administrateurs') ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900' }}">
                 <i class="fas fa-user-shield mr-3 h-5 w-5"></i>
                 <span>Administrateurs</span>
             </a>
+            @endif
         </nav>
     </div>
     <div class="flex-shrink-0 p-4 border-t border-gray-200 bg-gray-50">

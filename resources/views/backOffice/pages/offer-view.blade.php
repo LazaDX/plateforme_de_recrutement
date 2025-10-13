@@ -192,9 +192,9 @@
                                                         clip-rule="evenodd" />
                                                 </svg>
                                             </button>
-                                            <button
+                                            <button v-if="candidature.status_postule === 'en_attente'"
                                                 class="text-green-600 hover:text-green-900 p-1 rounded hover:bg-green-50 transition-colors"
-                                                title="Accepter" @click="changeStatus(candidature.id, 'accepte')">
+                                                title="Accepter" @click="changeStatusValider(candidature.id, 'accepte')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4"
                                                     viewBox="0 0 20 20" fill="currentColor">
                                                     <path fill-rule="evenodd"
@@ -202,9 +202,9 @@
                                                         clip-rule="evenodd" />
                                                 </svg>
                                             </button>
-                                            <button
+                                            <button v-if="candidature.status_postule === 'en_attente'"
                                                 class="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
-                                                title="Rejeter" @click="changeStatus(candidature.id, 'rejete')">
+                                                title="Rejeter" @click="changeStatusRejeter(candidature.id, 'rejete')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4"
                                                     viewBox="0 0 20 20" fill="currentColor">
                                                     <path fill-rule="evenodd"
@@ -261,7 +261,7 @@
                                         </td>
                                         <td class="px-4 py-3 whitespace-nowrap text-right">
                                             <div class="flex justify-end gap-1">
-                                                <button @click="viewResponses({{ $candidature->id }})"
+                                                <ボタン @click="viewResponses({{ $candidature->id }})"
                                                     class="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50 transition-colors"
                                                     title="Voir les réponses">
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4"
@@ -272,28 +272,30 @@
                                                             clip-rule="evenodd" />
                                                     </svg>
                                                 </button>
-                                                <button
-                                                    class="text-green-600 hover:text-green-900 p-1 rounded hover:bg-green-50 transition-colors"
-                                                    title="Accepter"
-                                                    @click="changeStatus({{ $candidature->id }}, 'accepte')">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4"
-                                                        viewBox="0 0 20 20" fill="currentColor">
-                                                        <path fill-rule="evenodd"
-                                                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                                            clip-rule="evenodd" />
-                                                    </svg>
-                                                </button>
-                                                <button
-                                                    class="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
-                                                    title="Rejeter"
-                                                    @click="changeStatus({{ $candidature->id }}, 'rejete')">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4"
-                                                        viewBox="0 0 20 20" fill="currentColor">
-                                                        <path fill-rule="evenodd"
-                                                            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                                                            clip-rule="evenodd" />
-                                                    </svg>
-                                                </button>
+                                                @if ($candidature->status_postule === 'en_attente')
+                                                    <button
+                                                        class="text-green-600 hover:text-green-900 p-1 rounded hover:bg-green-50 transition-colors"
+                                                        title="Accepter"
+                                                        @click="changeStatus({{ $candidature->id }}, 'accepte')">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4"
+                                                            viewBox="0 0 20 20" fill="currentColor">
+                                                            <path fill-rule="evenodd"
+                                                                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                                                clip-rule="evenodd" />
+                                                        </svg>
+                                                    </button>
+                                                    <button
+                                                        class="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50 transition-colors"
+                                                        title="Rejeter"
+                                                        @click="changeStatus({{ $candidature->id }}, 'rejete')">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4"
+                                                            viewBox="0 0 20 20" fill="currentColor">
+                                                            <path fill-rule="evenodd"
+                                                                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                                                clip-rule="evenodd" />
+                                                        </svg>
+                                                    </button>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
@@ -740,6 +742,69 @@
                     }
                 };
 
+                const changeStatusValider = async (id, status) => {
+                    try {
+                        const response = await fetch(`/admin/admin/validate_status/${id}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                    .content,
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            body: JSON.stringify({
+                                status_postule: status
+                            })
+                        });
+
+                        if (!response.ok) throw new Error('Erreur lors de la mise à jour');
+
+                        const data = await response.json();
+                        notyf.success(data.message || 'Statut mis à jour avec succès');
+
+                        // Mettre à jour localement
+                        const candidature = allCandidatures.value.find(c => c.id === id);
+                        if (candidature) {
+                            candidature.status_postule = status;
+                            filterCandidates();
+                        }
+                    } catch (error) {
+                        notyf.error(error.message || 'Une erreur est survenue');
+                    }
+                };
+
+                const changeStatusRejeter = async (id, status) => {
+                    try {
+                        const response = await fetch(`/admin/admin/Rejete_status/${id}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                    .content,
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            body: JSON.stringify({
+                                status_postule: status
+                            })
+                        });
+
+                        if (!response.ok) throw new Error('Erreur lors du rejet');
+
+                        const data = await response.json();
+                        notyf.success(data.message || 'Candidature rejetée avec succès');
+
+                        // Mise à jour locale
+                        const candidature = allCandidatures.value.find(c => c.id === id);
+                        if (candidature) {
+                            candidature.status_postule = status;
+                            filterCandidates();
+                        }
+                    } catch (error) {
+                        notyf.error(error.message || 'Une erreur est survenue lors du rejet');
+                    }
+                };
+
+
                 // Utilitaires
                 const getQuestionIcon = (type) => {
                     const icons = {
@@ -865,6 +930,8 @@
                     downloadingPdf,
                     downloadResponsesPdf,
                     statusFilter,
+                    changeStatusValider,
+                    changeStatusRejeter,
                     showOfferDetails,
                     showResponsesModal,
                     currentCandidate,
