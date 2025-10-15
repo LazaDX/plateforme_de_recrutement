@@ -75,4 +75,14 @@ class AdminController extends Controller
         $administrateurs = Administrateur::with(['role', 'direction', 'poste'])->get();
         return response()->json($administrateurs);
     }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $admin = Administrateur::findOrFail($id);
+        $admin->status = $request->status;
+        $admin->save();
+
+        return response()->json(['success' => true, 'status' => $admin->status]);
+    }
+
 }

@@ -15,7 +15,9 @@
         "laravel/sanctum": "^2.11",
         "laravel/tinker": "^2.5",
         "livewire/livewire": "^2.12",
+        "mailjet/laravel-mailjet": "^3.0",
         "phpoffice/phpspreadsheet": "1.29",
+        "symfony/mailer": "^5.4",
         "tightenco/ziggy": "^1.8"
     },
     "require-dev": {

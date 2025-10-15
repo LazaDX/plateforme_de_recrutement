@@ -11,6 +11,7 @@ use App\Http\Controllers\CandidaturePdfController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CandidatureMailController;
 
 Route::middleware('guest:admin')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
@@ -100,7 +101,14 @@ Route::middleware('auth:admin')->group(function () {
     Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
 
 
-     // Gestion Admin
+    // Gestion Admin
     Route::get('/administrateurs', [AdminController::class, 'index'])->name('administrateurs.index');
     Route::post('/administrateurs', [AdminController::class, 'store'])->name('administrateurs.store');
+    Route::post('/admin/update-status/{id}', [AdminController::class, 'updateStatus'])->name('admin.updateStatus');
+
+    // EmailCandidature
+    Route::put('/admin/validate_status/{id}', [CandidatureMailController::class, 'updateCandidatureStatus'])
+        ->name('admin.candidatures.update');
+    Route::put('/admin/Rejete_status/{id}', [CandidatureMailController::class, 'updateCandidatureStatus'])
+        ->name('admin.candidatures.update');
 });

@@ -3,6 +3,33 @@
 
 @section('content')
 
+<style>
+    #slider {
+        transition: .4s;
+    }
+
+    #slider::before {
+        position: absolute;
+        content: "";
+        height: 12px;
+        width: 12px;
+        left: 18px;
+        top: 2px;
+        transition: .4s;
+        background: white;
+        border-radius: 50%;
+        box-shadow: 0 0 1px rgba(0,0,0,0.15);
+    }
+
+    input:checked + #slider {
+        background: green;
+    }
+
+    input:checked + #slider:before {
+        transform: translateX(-16px);
+    }
+</style>
+
 <body class="bg-gray-100">
     <div id="administrateur-app" class="container mx-auto p-6">
         <div class="flex justify-between items-center mb-6">
@@ -149,9 +176,32 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                <button @click="editAdmin(admin)" class="text-blue-600 hover:text-blue-900 mr-3">Modifier</button>
-                                <button @click="deleteAdmin(admin)" class="text-red-600 hover:text-red-900">Supprimer</button>
+                                <div class="flex items-center">
+                                    <input 
+                                        type="checkbox" 
+                                        :id="'isActive_' + admin.id" 
+                                        class="hidden"
+                                        :checked="admin.status === 'actif'"
+                                        @change="toggleStatus(admin.id, $event.target.checked)"
+                                        @if(auth()->user()->role->nom_role !== 'Super Admin') disabled @endif
+                                    >
+                                    <label 
+                                        :for="'isActive_' + admin.id" 
+                                        class="relative mr-4 w-8 h-4 rounded-full transition-colors duration-300"
+                                        id="slider"
+                                        :class="[
+                                            admin.status === 'actif' ? 'bg-green-600' : 'bg-red-600',
+                                            '{{ auth()->user()->role->nom_role !== "Super Admin" ? "opacity-50 cursor-not-allowed" : "cursor-pointer" }}'
+                                        ]">
+                                    </label>
+
+                                    <span class="text-sm font-medium" 
+                                        :class="admin.status === 'actif' ? 'text-green-700' : 'text-red-600'">
+                                        @{{ admin.status === 'actif' ? 'Actif' : 'Inactif' }}
+                                    </span>
+                                </div>
                             </td>
+                            
                         </tr>
                         <tr v-if="filteredAdministrateurs.length === 0">
                             <td colspan="8" class="px-6 py-4 text-center text-gray-500">Aucun administrateur trouvé</td>
@@ -269,7 +319,26 @@
                         // TODO: Implémenter la suppression
                         console.log('Supprimer:', admin);
                     }
+                },
+                async toggleStatus(id, isChecked) {
+                    let newStatus = isChecked ? 'actif' : 'inactif';
+
+                    try {
+                        const response = await axios.post(
+                            `{{ route('admin.admin.updateStatus', ['id' => 'ID_PLACEHOLDER']) }}`.replace('ID_PLACEHOLDER', id),
+                            { status: newStatus }
+                        );
+
+                        // Met à jour l'état côté Vue
+                        const admin = this.administrateurs.find(a => a.id === id);
+                        if (admin) admin.status = newStatus;
+
+                    } catch (error) {
+                        alert('Erreur lors de la mise à jour !');
+                        console.error(error);
+                    }
                 }
+
             },
             mounted() {
                 // Fermer le modal si on clique en dehors

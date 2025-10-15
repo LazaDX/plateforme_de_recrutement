@@ -1,0 +1,20 @@
+[90m= [39m[
+    "[34mMessages[39m" => [
+      [
+        "[34mFrom[39m" => [
+          "[34mEmail[39m" => "[32mrazafimiadanatolotsoa@gmail.com[39m",
+          "[34mName[39m" => "[32mPlateforme Recrutement INSTAT[39m",
+        ],
+        "[34mTo[39m" => [
+          [
+            "[34mEmail[39m" => "[32mtonemail@gmail.com[39m",
+            "[34mName[39m" => "[32mTest User[39m",
+          ],
+        ],
+        "[34mSubject[39m" => "[32mTest Mailjet depuis Laravel Tinker ��[39m",
+        "[34mTextPart[39m" => "[32mBonjour, ceci est un test Mailjet via Laravel.[39m",
+        "[34mHTMLPart[39m" => "[32m<h3>Bonjour !</h3><p>Ceci est un <b>test</b> Mailjet depuis Laravel 🚀</p>[39m",
+      ],
+    ],
+  ]
+

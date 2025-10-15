@@ -36,16 +36,25 @@ class AdminAuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
-            
         ]);
 
+        // Essayer de connecter l'utilisateur
         if (Auth::guard('admin')->attempt($credentials)) {
+            $user = Auth::guard('admin')->user(); // Récupère l'utilisateur connecté
+
+            if ($user->status === 'inactif') {
+                Auth::guard('admin')->logout(); // Déconnecte si inactif
+                return back()->withErrors([
+                    'error' => 'Votre compte a été désactivé.',
+                ]);
+            }
+
             $request->session()->regenerate();
             return redirect()->intended(RouteServiceProvider::ADMIN_HOME);
         }
 
         return back()->withErrors([
-            'email' => 'Les identifiants sont invalides.',
+            'email' => 'Adresse Email ou mot de passe incorrect',
         ]);
     }
 
