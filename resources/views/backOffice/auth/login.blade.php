@@ -51,6 +51,9 @@
 
             <form method="POST" action="{{ route('admin.login') }}" class="space-y-6">
                 @csrf
+                  @error('error')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
 
                 <div>
                     <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
@@ -85,7 +88,7 @@
                     @enderror
                 </div>
 
-                <div class="flex items-center justify-between">
+                {{-- <div class="flex items-center justify-between">
                     <div class="flex items-center">
                         <input id="remember" name="remember" type="checkbox"
                             class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
@@ -93,7 +96,7 @@
                     </div>
 
                     <a href="#" class="text-sm text-blue-600 hover:text-blue-500">Mot de passe oublié?</a>
-                </div>
+                </div> --}}
 
                 <button type="submit"
                     class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-200 flex items-center justify-center">
