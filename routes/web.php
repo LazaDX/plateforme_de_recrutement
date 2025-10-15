@@ -12,7 +12,9 @@ use App\Http\Controllers\EnqueteurDashboardController;
 use App\Models\Offre;
 use App\Models\Region;
 
-
+Route::get('/', function () {
+    return view('frontOffice.pages.landing-page');
+});
 
 Route::middleware('auth')->group(function () {
 

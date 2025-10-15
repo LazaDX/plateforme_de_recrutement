@@ -9,6 +9,7 @@ use App\Http\Controllers\EnqueteurController;
 use App\Http\Controllers\ReponseFormulaireController;
 
 
+
 Route::put('/offers/{offer}', [OffreController::class, 'update'])->name('offers.update');
 Route::get('/getAllOffers', [OffreController::class,'getAllOffers'])->name('getAllOffers');
 Route::get('/offers/{offre}', [OffreController::class, 'getOffer'])->name('offers.show');
