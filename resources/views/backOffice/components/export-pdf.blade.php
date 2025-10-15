@@ -7,46 +7,54 @@
     <title>Réponses de {{ $enqueteur->nom }}</title>
     <style>
         @page {
-            margin: 2cm;
+            margin: 2.5cm 2cm;
+            size: A4;
 
             @bottom-right {
                 content: "Page " counter(page) " sur " counter(pages);
-                font-size: 10px;
+                font-size: 9px;
                 color: #666;
+                font-family: "Times New Roman", Times, serif;
             }
         }
 
         body {
-            font-family: Arial, sans-serif;
+            font-family: "Times New Roman", Times, serif;
             font-size: 12px;
-            line-height: 1.4;
+            line-height: 1.5;
             color: #000;
             margin: 0;
             padding: 0;
+            background-color: #fff;
         }
 
         .header {
             text-align: center;
             margin-bottom: 30px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #000;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #1a365d;
         }
 
         .header h1 {
-            font-size: 18px;
+            font-size: 20px;
             font-weight: bold;
-            margin: 0 0 5px 0;
+            margin: 0 0 10px 0;
             text-transform: uppercase;
+            color: #1a365d;
+            letter-spacing: 1px;
         }
 
         .header p {
-            margin: 3px 0;
-            font-weight: bold;
+            margin: 5px 0;
+            font-size: 13px;
         }
 
         .info-section {
-            padding: 10px 0;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
         }
 
         .info-grid {
@@ -61,25 +69,27 @@
 
         .info-cell {
             display: table-cell;
-            padding: 5px 0;
+            padding: 8px 5px;
             vertical-align: top;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #dee2e6;
         }
 
         .info-label {
             font-weight: bold;
-            width: 150px;
+            width: 160px;
+            color: #495057;
         }
 
         .status-badge {
             display: inline-block;
-            padding: 3px 6px;
-            border-radius: 3px;
+            padding: 4px 10px;
+            border-radius: 4px;
             font-size: 10px;
             font-weight: bold;
             text-transform: uppercase;
-            background-color: #f0f0f0;
-            border: 1px solid #ccc;
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            color: #495057;
         }
 
         .responses-section {
@@ -87,60 +97,76 @@
         }
 
         .section-title {
-            font-size: 14px;
+            font-size: 16px;
             font-weight: bold;
-            margin-bottom: 15px;
-            padding-bottom: 5px;
-            border-bottom: 1px solid #000;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #1a365d;
             text-transform: uppercase;
+            color: #1a365d;
         }
 
         .response-item {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             page-break-inside: avoid;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            background-color: #fff;
         }
 
         .question-header {
             display: flex;
-            align-items: center;
-            margin-bottom: 8px;
+            align-items: flex-start;
+            margin-bottom: 12px;
         }
 
         .question-icon {
-            width: 20px;
-            height: 20px;
-            margin-right: 8px;
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
             font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #1a365d;
+            color: white;
+            border-radius: 3px;
+            font-size: 11px;
         }
 
         .question-title {
             font-weight: bold;
-            font-size: 13px;
+            font-size: 14px;
             flex-grow: 1;
+            color: #212529;
         }
 
         .required-badge {
             font-size: 9px;
-            padding: 2px 5px;
-            border-radius: 2px;
+            padding: 3px 6px;
+            border-radius: 3px;
             margin-left: 10px;
-            background-color: #000;
+            background-color: #dc3545;
             color: white;
             font-weight: bold;
         }
 
         .response-content {
-            margin-left: 28px;
-            padding: 8px;
-            border-left: 2px solid #000;
+            margin-left: 34px;
+            padding: 12px;
+            border-left: 3px solid #1a365d;
+            background-color: #f8f9fa;
+            border-radius: 0 4px 4px 0;
         }
 
         .response-text {
             word-wrap: break-word;
+            color: #212529;
         }
 
         .response-empty {
-            color: #666;
+            color: #6c757d;
             font-style: italic;
         }
 
@@ -156,51 +182,63 @@
 
         .geo-cell {
             display: table-cell;
-            padding: 3px 0;
+            padding: 5px 0;
             vertical-align: top;
         }
 
         .geo-label {
             font-weight: bold;
-            width: 80px;
+            width: 90px;
+            color: #495057;
         }
 
         .response-image {
             max-width: 100%;
             max-height: 250px;
-            margin: 8px 0;
-            border: 1px solid #ddd;
+            margin: 10px 0;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            display: block;
         }
 
         .image-info {
             font-size: 10px;
-            margin-top: 3px;
+            margin-top: 5px;
+            color: #6c757d;
         }
 
         .file-info {
             display: flex;
             align-items: center;
-            padding: 5px 0;
+            padding: 8px 0;
         }
 
         .file-icon {
-            width: 20px;
-            height: 20px;
-            margin-right: 8px;
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
             font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #495057;
+            color: white;
+            border-radius: 3px;
+            font-size: 10px;
         }
 
         .file-details {
             font-weight: bold;
+            color: #212529;
         }
 
         .footer {
-            margin-top: 30px;
+            margin-top: 40px;
             text-align: center;
             font-size: 10px;
-            color: #666;
-            border-top: 1px solid #000;
-            padding-top: 10px;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+            padding-top: 12px;
         }
 
         .page-break {
@@ -209,54 +247,97 @@
 
         /* Icônes simplifiées */
         .icon-text:before {
-            content: "Q:";
-            font-weight: bold;
+            content: "T";
         }
 
         .icon-email:before {
             content: "@";
-            font-weight: bold;
         }
 
         .icon-long-text:before {
             content: "¶";
-            font-weight: bold;
         }
 
         .icon-number:before {
             content: "#";
-            font-weight: bold;
         }
 
         .icon-list:before {
             content: "→";
-            font-weight: bold;
         }
 
         .icon-multiple:before {
             content: "✓";
-            font-weight: bold;
         }
 
         .icon-image:before {
             content: "IMG";
-            font-weight: bold;
-            font-size: 10px;
+            font-size: 9px;
         }
 
         .icon-file:before {
             content: "PDF";
-            font-weight: bold;
-            font-size: 10px;
+            font-size: 9px;
         }
 
         .icon-geo:before {
             content: "📍";
+            font-size: 11px;
         }
 
         .icon-default:before {
             content: "?";
+        }
+
+        .bloc-container {
+            margin-left: 10px;
+        }
+
+        .bloc-item {
+            margin-bottom: 15px;
+            padding: 12px;
+            background-color: #fff;
+            border: 1px solid #e9ecef;
+            border-left: 4px solid #1a365d;
+            border-radius: 0 4px 4px 0;
+            page-break-inside: avoid;
+        }
+
+        .bloc-title {
             font-weight: bold;
+            margin-bottom: 10px;
+            color: #1a365d;
+            font-size: 13px;
+        }
+
+        .bloc-field {
+            margin-bottom: 6px;
+            line-height: 1.6;
+        }
+
+        .bloc-field-label {
+            font-weight: bold;
+            color: #495057;
+            display: inline-block;
+            min-width: 130px;
+            font-size: 12px;
+        }
+
+        .bloc-field-value {
+            color: #212529;
+            font-size: 12px;
+        }
+
+        .bloc-empty {
+            color: #6c757d;
+            font-style: italic;
+            font-size: 12px;
+        }
+
+        .divider {
+            height: 1px;
+            background-color: #e9ecef;
+            margin: 20px 0;
         }
     </style>
 </head>
@@ -291,12 +372,10 @@
                     </span>
                 </div>
             </div>
-            <div class="info-row">
-                <div class="info-cell info-label">Téléphone:</div>
-                <div class="info-cell">{{ $enqueteur->telephone ?? 'Non renseigné' }}</div>
-            </div>
         </div>
     </div>
+
+    <div class="divider"></div>
 
     <!-- Section des réponses -->
     <div class="responses-section">
@@ -317,7 +396,6 @@
                             @case('choix_multiple') icon-multiple @break
                             @case('champ_multiple') icon-multiple @break
                             @case('image') icon-image @break
-                            @case('fichier') icon-file @break
                             @case('geographique') icon-geo @break
                             @default icon-default
                         @endswitch
@@ -325,9 +403,6 @@
                     <span class="question-title">
                         {{ $response->questionFormulaire?->label ?? 'Question supprimée' }}
                     </span>
-                    @if ($response->questionFormulaire?->obligation)
-                        <span class="required-badge">Obligatoire</span>
-                    @endif
                 </div>
 
                 <div class="response-content">
@@ -357,27 +432,49 @@
                                 @endif
                             </div>
                         @break
+                         @case('bloc_information')
+                            @php
+                                try {
+                                    $blocData = json_decode($response->valeur, true);
+                                    if (!is_array($blocData)) {
+                                        $blocData = [$blocData];
+                                    }
+                                } catch (\Exception $e) {
+                                    $blocData = [];
+                                }
+                            @endphp
+                            
+                            @if (!empty($blocData))
+                                <div class="bloc-container">
+                                    @foreach ($blocData as $index => $bloc)
+                                        <div class="bloc-item">
+                                            <div class="bloc-title">
+                                                Bloc {{ $index + 1 }}
+                                            </div>
+                                            @foreach ($bloc as $key => $value)
+                                                <div class="bloc-field">
+                                                    <span class="bloc-field-label">
+                                                        {{ ucfirst(str_replace('_', ' ', $key)) }}:
+                                                    </span>
+                                                    <span class="bloc-field-value">
+                                                        {{ $value ?: '-' }}
+                                                    </span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="response-empty">Aucune donnée disponible</div>
+                            @endif
+                        @break
 
                         @case('image')
                             @if ($response->fichier_path && file_exists(storage_path('app/public/' . $response->fichier_path)))
                                 <img src="{{ storage_path('app/public/' . $response->fichier_path) }}"
                                     alt="{{ $response->questionFormulaire->label }}" class="response-image">
-                                <div class="image-info">Image: {{ basename($response->fichier_path) }}</div>
                             @else
                                 <div class="response-empty">Aucune image téléchargée</div>
-                            @endif
-                        @break
-
-                        @case('fichier')
-                            @if ($response->fichier_path)
-                                <div class="file-info">
-                                    <span class="file-icon"></span>
-                                    <div class="file-details">
-                                        Fichier: {{ basename($response->fichier_path) }}
-                                    </div>
-                                </div>
-                            @else
-                                <div class="response-empty">Aucun fichier téléchargé</div>
                             @endif
                         @break
 

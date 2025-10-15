@@ -154,13 +154,12 @@
                     }
                 ]);
 
-                // Recent Activities
                 const recentActivities = ref([
-                    @foreach ($recentActivities as $activity)
+                    @foreach ($recentActivities as $index => $activity)
                         {
-                            id: {{ $loop->index }},
+                            id: {{ $index }},
                             text: {!! json_encode($activity) !!},
-                            time: "Il y a quelques minutes"
+                            time: "{{ \Carbon\Carbon::now()->subMinutes(rand(5, 60))->diffForHumans() }}"
                         },
                     @endforeach
                 ]);

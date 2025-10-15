@@ -198,6 +198,7 @@
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
     <script src="https://unpkg.com/notyf@3/notyf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs/dayjs.min.js"></script>
     <script>
         const {
             createApp
@@ -667,8 +668,21 @@
                         return;
                     }
 
+                    const today = dayjs().startOf('day'); 
+                    const dateLimite = dayjs(this.form.date_limite).startOf('day'); 
+                    if (dateLimite.isBefore(today) || dateLimite.isSame(today)) {
+                        this.notyf.dismissAll();
+                        this.notyf.error("La date limite doit être supérieur à la date d'aujourd'hui.");
+                        return;
+                    }
+                    if (this.formulaire.length === 0) {
+                        this.notyf.dismissAll();
+                        this.notyf.error("Ajoutez au moins une question.");
+                        return;
+                    }
+
                     try {
-                        // Préparer les données exactement comme votre ancien code
+                       
                         const payload = {
                             form: {
                                 nom_enquete: this.form.nom_enquete || '',

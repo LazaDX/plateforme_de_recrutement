@@ -7,11 +7,15 @@ use App\Models\Offre;
 use App\Models\PostuleOffre;
 use App\Models\Enqueteur;
 use Carbon\Carbon;
+use App\Models\User;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+
+        
+
         Offre::where('date_limite', '<=', now())
             ->where('status_offre', '!=', 'fermer')
             ->update(['status_offre' => 'fermer']);
@@ -48,16 +52,7 @@ class DashboardController extends Controller
             'taux_de_conversion_difference' => $difference_taux,
         ];
 
-        $recentActivities = [
-            '5 nouvelles candidatures reçues aujourd\'hui',
-            '2 offres ont été publiées cette semaine',
-            '1 offre expire dans 3 jours',
-            'Nouvel enquêteur inscrit: Jean Dupont',
-            'Mise à jour du profil administrateur',
-            'Mise à jour du profil administrateur',
-            'Mise à jour du profil administrateur',
-            
-        ];
+       
 
         // Offres expirant bientôt (7 prochains jours ou déjà passées)
         $offres_expirant_bientot = Offre::where('date_limite', '<=', now()->addDays(7))
@@ -75,6 +70,36 @@ class DashboardController extends Controller
             $chartLabels[] = $date->format('d/m');
             $chartData[] = PostuleOffre::whereDate('created_at', $date)->count();
         }
+
+        $recentActivities = [];
+
+        $candidatures_aujourd_hui = PostuleOffre::whereDate('created_at', Carbon::today())->count();
+        if ($candidatures_aujourd_hui > 0) {
+            $recentActivities[] = "$candidatures_aujourd_hui nouvelle(s) candidature(s) reçue(s) aujourd'hui";
+        }
+
+        $offres_semaine = Offre::where('created_at', '>=', Carbon::now()->subWeek())->count();
+        if ($offres_semaine > 0) {
+            $recentActivities[] = "$offres_semaine offre(s) publiée(s) cette semaine";
+        }
+
+        $offres_expirant = Offre::where('date_limite', '<=', Carbon::now()->addDays(7))
+            ->where('date_limite', '>', Carbon::now())
+            ->where('status_offre', '!=', 'fermer')
+            ->get();
+        foreach ($offres_expirant as $offre) {
+            $days_left = Carbon::now()->diffInDays($offre->date_limite);
+            $recentActivities[] = "L'offre '{$offre->nom_enquete}' expire dans $days_left jour(s)";
+        }
+
+        $nouveaux_enqueteurs = Enqueteur::where('created_at', '>=', Carbon::now()->subDays(7))
+            ->get();
+        foreach ($nouveaux_enqueteurs as $enqueteur) {
+            $recentActivities[] = "Nouvel enquêteur inscrit : {$enqueteur->nom} {$enqueteur->prenom}";
+        }
+
+
+        $recentActivities = array_slice($recentActivities, 0, 7);
 
         return view('backOffice.pages.dashboard', compact(
             'stats',

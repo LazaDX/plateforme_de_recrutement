@@ -44,7 +44,7 @@
                     +{{ $offre->postuleOffre->where('created_at', '>=', now()->subDays(7))->count() }} cette semaine</p>
             </div>
 
-            <div class="bg-white rounded-lg shadow p-4 ">
+            <!-- <div class="bg-white rounded-lg shadow p-4 ">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm font-medium text-gray-500">Visites</p>
@@ -63,9 +63,9 @@
                 <p class="text-xs text-gray-500 mt-2">
                     +{{ round(($offre->visites ?? 1) / max(1, $offre->postuleOffre->count())) }}x plus de visites que de
                     candidatures</p>
-            </div>
+            </div> -->
 
-            <div class="bg-white rounded-lg shadow p-4 ">
+            <!-- <div class="bg-white rounded-lg shadow p-4 ">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm font-medium text-gray-500">Taux de conversion</p>
@@ -82,7 +82,7 @@
                     </div>
                 </div>
                 <p class="text-xs text-gray-500 mt-2">Pourcentage de visiteurs qui ont postulé</p>
-            </div>
+            </div> -->
         </div>
 
         <!-- Candidatures Table -->
@@ -92,7 +92,7 @@
                     <h2 class="text-lg font-semibold text-gray-800">Liste des candidatures</h2>
 
                     <div class="flex gap-2 w-full sm:w-auto">
-                        <div class="relative w-full sm:w-48">
+                        <!-- <div class="relative w-full sm:w-48">
                             <input type="text" v-model="searchQuery" @input="filterCandidates"
                                 placeholder="Rechercher..."
                                 class="pl-9 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 w-full transition-all text-sm">
@@ -102,15 +102,15 @@
                                     d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
                                     clip-rule="evenodd" />
                             </svg>
-                        </div>
+                        </div> -->
 
-                        <select v-model="statusFilter" @change="filterCandidates"
+                        <!-- <select v-model="statusFilter" @change="filterCandidates"
                             class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm">
                             <option value="">Tous les statuts</option>
                             <option value="en_attente">En attente</option>
                             <option value="accepte">Accepté</option>
                             <option value="rejete">Rejeté</option>
-                        </select>
+                        </select> -->
 
                         <button @click="exportToExcel" :disabled="exporting"
                             class="bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white px-4 py-2 rounded-lg transition-colors flex items-center text-sm">
@@ -459,10 +459,27 @@
 
                             <div class="ml-6">
                                 <!-- Réponse texte normale -->
-                                <div v-if="response.question_formulaire?.type !== 'image' && response.question_formulaire?.type !== 'fichier' && response.question_formulaire?.type !== 'geographique'"
+                                <div v-if="!['image', 'fichier', 'geographique', 'bloc_information'].includes(response.question_formulaire?.type)"
                                     class="bg-gray-50 p-3 rounded-lg">
-                                    <p class="text-gray-700" v-if="response.valeur">@{{ response.valeur }}</p>
+                                    <p class="text-gray-700 whitespace-pre-line" v-if="response.valeur">@{{ response.valeur }}</p>
                                     <p class="text-gray-400 italic" v-else>Aucune réponse</p>
+                                </div>
+                                <!-- Réponse bloc d'information -->
+                                <div v-if="response.question_formulaire?.type === 'bloc_information' && response.valeur"
+                                    class="bg-gradient-to-br from-indigo-50 to-purple-50 p-4 rounded-lg border border-indigo-200">
+                                    <div v-for="(bloc, bIndex) in parseJsonResponse(response.valeur)" :key="bIndex"
+                                        class="mb-4 last:mb-0 bg-white p-3 rounded-lg shadow-sm">
+                                        <div class="flex items-center mb-3 pb-2 border-b border-indigo-200">
+                                            <i class="fas fa-cube text-indigo-600 mr-2"></i>
+                                            <h4 class="font-semibold text-indigo-900">Bloc @{{ bIndex + 1 }}</h4>
+                                        </div>
+                                        <div class="space-y-2">
+                                            <div v-for="(value, key) in bloc" :key="key" class="flex">
+                                                <span class="font-medium text-gray-700 min-w-[120px]">@{{ formatKey(key) }}:</span>
+                                                <span class="text-gray-900 flex-1">@{{ value || '-' }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <!-- Réponse géographique -->
@@ -512,10 +529,10 @@
                                             <p class="text-sm font-medium text-red-700 mb-1">Fichier PDF</p>
                                             <p class="text-xs text-gray-600 mb-2">@{{ response.fichier_path.split('/').pop() }}</p>
                                             <div class="flex gap-2">
-                                                <a :href="'/storage/' + response.fichier_path" target="_blank"
+                                                <!-- <a :href="'/storage/' + response.fichier_path" target="_blank"
                                                     class="inline-flex items-center text-xs bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700">
                                                     <i class="fas fa-eye mr-1"></i>Voir
-                                                </a>
+                                                </a> -->
                                                 <a :href="'/storage/' + response.fichier_path" download
                                                     class="inline-flex items-center text-xs bg-gray-600 text-white px-3 py-1 rounded hover:bg-gray-700">
                                                     <i class="fas fa-download mr-1"></i>Télécharger
@@ -804,7 +821,30 @@
                     }
                 };
 
+                const parseJsonResponse = (jsonString) => {
+                            try {
+                                const parsed = JSON.parse(jsonString);
+                                // Si c'est un tableau, le retourner tel quel
+                                if (Array.isArray(parsed)) {
+                                    return parsed;
+                                }
+                                // Si c'est un objet unique, le mettre dans un tableau
+                                return [parsed];
+                            } catch (error) {
+                                console.error('Erreur parsing JSON:', error);
+                                return [];
+                            }
+                        };
 
+                        // Fonction pour formater les clés en format lisible
+                 const formatKey = (key) => {
+                            // Convertir les clés en format lisible
+                            // Exemple: "date_debut" -> "Date Début"
+                            return key
+                                .split('_')
+                                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                                .join(' ');
+                };
                 // Utilitaires
                 const getQuestionIcon = (type) => {
                     const icons = {
@@ -951,7 +991,9 @@
                     getStatusClass,
                     formatDate,
                     formatDateRelative,
-                    openImagePreview
+                    openImagePreview,
+                    parseJsonResponse,
+                    formatKey
                 };
             }
         }).mount('#app');
